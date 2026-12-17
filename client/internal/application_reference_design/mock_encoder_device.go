@@ -60,7 +60,7 @@ type Encoder struct {
 // Channel settings are initialized lazily when first set.
 func NewEncoder() *Encoder {
 	return &Encoder{
-		deviceSettings:      map[string]string{"sync_clock_source": "NTP"},
+		deviceSettings:      map[string]string{"syncclock": "NTP"},
 		channelSettings:     make(map[string]map[string]string),
 		channelProfiles:     make(map[string]string),
 		channels:            make(map[string]*channelState),
