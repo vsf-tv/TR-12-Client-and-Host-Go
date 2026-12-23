@@ -1022,6 +1022,12 @@ var protocolFieldMap = map[string]map[string]bool{
 		"sourceAddressFilter":    false,
 		"forwardErrorCorrection": true,
 	},
+	"rtpReceiver": {
+		"address":                false,
+		"port":                   true,
+		"sourceAddressFilter":    false,
+		"forwardErrorCorrection": true,
+	},
 }
 
 // protocolKeyToRegistration maps the JSON union key (e.g. "srtCaller") to the
@@ -1036,6 +1042,7 @@ var protocolKeyToRegistration = map[string]string{
 	"zixiPullSender":     "ZIXI_PULL_SENDER",
 	"zixiPullReceiver":   "ZIXI_PULL_RECEIVER",
 	"rtp":                "RTP",
+	"rtpReceiver":        "RTP_RECEIVER",
 }
 
 func validateProtocol(protoJSON json.RawMessage, registeredProtocols []string, channelID string) error {
