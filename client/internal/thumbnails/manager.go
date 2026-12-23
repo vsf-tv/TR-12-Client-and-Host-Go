@@ -16,6 +16,7 @@ package thumbnails
 
 import (
 	"os"
+	"reflect"
 	"sync"
 	"time"
 
@@ -145,6 +146,14 @@ func (m *Manager) UpdateThumbnail(sub *models.RequestThumbnailRequestContent) er
 	defer m.mu.Unlock()
 	for channelID, req := range sub.Requests {
 		if existing, ok := m.uploaders[channelID]; ok {
+			// Skip restart if the incoming subscription is identical to what's
+			// already running for this channel — avoids a wasteful stop/start
+			// cycle when the host re-publishes the same payload (e.g. for
+			// retained-message coverage of newly reconnecting devices).
+			if reflect.DeepEqual(existing.request, req) {
+				m.logger.Infof("Thumbnails: subscription unchanged for channel %s, keeping uploader", channelID)
+				continue
+			}
 			existing.stop()
 		}
 		resolver := m.pathResolver

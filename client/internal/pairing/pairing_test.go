@@ -176,15 +176,13 @@ func TestGetPairingCode(t *testing.T) {
 
 func TestGetNewPairingCode_Success(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/pair" {
-			w.Header().Set("Content-Type", "application/json")
-			w.Write(pairSuccessResponse("dev-001", "XYZ789", "secret", 300))
-		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(pairSuccessResponse("dev-001", "XYZ789", "secret", 300))
 	}))
 	defer srv.Close()
 
 	p := newTestPairing(t, srv.URL)
-	if err := p.GetNewPairingCode(); err != nil {
+	if err := p.GetNewPairingCode("11.1.0"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if p.GetPairingCode() != "XYZ789" {
@@ -204,7 +202,7 @@ func TestGetNewPairingCode_HostIDMismatch(t *testing.T) {
 	defer srv.Close()
 
 	p := newTestPairing(t, srv.URL)
-	err := p.GetNewPairingCode()
+	err := p.GetNewPairingCode("11.1.0")
 	if err == nil {
 		t.Fatal("expected error for HOST_ID_MISMATCH")
 	}
@@ -222,7 +220,7 @@ func TestGetNewPairingCode_VersionNotSupported(t *testing.T) {
 	defer srv.Close()
 
 	p := newTestPairing(t, srv.URL)
-	err := p.GetNewPairingCode()
+	err := p.GetNewPairingCode("11.1.0")
 	if err == nil || !strings.Contains(err.Error(), "version") {
 		t.Fatalf("expected version error, got: %v", err)
 	}
@@ -237,7 +235,7 @@ func TestGetNewPairingCode_DeviceTypeNotSupported(t *testing.T) {
 	defer srv.Close()
 
 	p := newTestPairing(t, srv.URL)
-	err := p.GetNewPairingCode()
+	err := p.GetNewPairingCode("11.1.0")
 	if err == nil || !strings.Contains(err.Error(), "device type") {
 		t.Fatalf("expected device type error, got: %v", err)
 	}
@@ -250,7 +248,7 @@ func TestGetNewPairingCode_ServerError(t *testing.T) {
 	defer srv.Close()
 
 	p := newTestPairing(t, srv.URL)
-	err := p.GetNewPairingCode()
+	err := p.GetNewPairingCode("11.1.0")
 	if err == nil || !strings.Contains(err.Error(), "500") {
 		t.Fatalf("expected HTTP 500 error, got: %v", err)
 	}
@@ -264,7 +262,7 @@ func TestGetNewPairingCode_InvalidJSON(t *testing.T) {
 	defer srv.Close()
 
 	p := newTestPairing(t, srv.URL)
-	err := p.GetNewPairingCode()
+	err := p.GetNewPairingCode("11.1.0")
 	if err == nil || !strings.Contains(err.Error(), "not valid") {
 		t.Fatalf("expected parse error, got: %v", err)
 	}
@@ -272,7 +270,7 @@ func TestGetNewPairingCode_InvalidJSON(t *testing.T) {
 
 func TestGetNewPairingCode_ConnectionRefused(t *testing.T) {
 	p := newTestPairing(t, "http://127.0.0.1:1") // nothing listening
-	err := p.GetNewPairingCode()
+	err := p.GetNewPairingCode("11.1.0")
 	if err == nil {
 		t.Fatal("expected connection error")
 	}

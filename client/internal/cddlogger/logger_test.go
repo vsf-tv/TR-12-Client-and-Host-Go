@@ -162,9 +162,15 @@ func TestDump(t *testing.T) {
 	l.Info("before dump")
 	l.Dump()
 
-	rotated := filepath.Join(dir, "cdd_sdk.log.1")
-	if _, err := os.Stat(rotated); err != nil {
-		t.Fatalf("expected rotated file after Dump: %v", err)
+	// Dump flushes to disk; it does not rotate. Verify the active log
+	// exists and holds the message.
+	active := filepath.Join(dir, "cdd_sdk.log")
+	info, err := os.Stat(active)
+	if err != nil {
+		t.Fatalf("expected active log file after Dump: %v", err)
+	}
+	if info.Size() == 0 {
+		t.Fatal("expected active log file to have content after Dump")
 	}
 }
 

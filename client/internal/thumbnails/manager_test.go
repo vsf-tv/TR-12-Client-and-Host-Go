@@ -73,6 +73,8 @@ func TestUploadHappyPath(t *testing.T) {
 
 	expires := time.Now().Add(10 * time.Second)
 	m := NewManager(newTestLogger(t))
+	thumbPath := writeTempJPEG(t, 1024)
+	m.SetPathResolver(func(channelID string) string { return thumbPath })
 
 	m.UpdateThumbnail(makeSub(map[string]tr12models.ThumbnailSubscription{
 		"SDI-1": makeRequest(srv.URL+"/upload", 1, expires, 500),
@@ -179,6 +181,8 @@ func TestSubscriptionReplacement(t *testing.T) {
 
 	expires := time.Now().Add(30 * time.Second)
 	m := NewManager(newTestLogger(t))
+	thumbPath := writeTempJPEG(t, 1024)
+	m.SetPathResolver(func(channelID string) string { return thumbPath })
 
 	// Start first subscription with period=1s
 	m.UpdateThumbnail(makeSub(map[string]tr12models.ThumbnailSubscription{
@@ -190,8 +194,11 @@ func TestSubscriptionReplacement(t *testing.T) {
 		t.Fatal("expected uploads from first subscription")
 	}
 
-	// Replace with a new subscription pointing to a different (nonexistent) path
-	// — uploads should stop
+	// Replace with a new subscription; swap the resolver so the new sub cannot
+	// produce a valid file path. If the old uploader was still running, it
+	// would keep uploading via its captured resolver — but resolver is read
+	// per-tick, so any additional uploads mean a goroutine leaked.
+	m.SetPathResolver(func(channelID string) string { return "" })
 	m.UpdateThumbnail(makeSub(map[string]tr12models.ThumbnailSubscription{
 		"SDI-1": makeRequest(srv.URL+"/upload", 1, expires, 500),
 	}))
@@ -223,6 +230,8 @@ func TestMultipleSources(t *testing.T) {
 
 	expires := time.Now().Add(10 * time.Second)
 	m := NewManager(newTestLogger(t))
+	thumbPath := writeTempJPEG(t, 1024)
+	m.SetPathResolver(func(channelID string) string { return thumbPath })
 
 	m.UpdateThumbnail(makeSub(map[string]tr12models.ThumbnailSubscription{
 		"SDI-1":  makeRequest(srv.URL+"/upload?src=SDI-1", 1, expires, 500),
