@@ -1019,13 +1019,21 @@ var protocolFieldMap = map[string]map[string]bool{
 	"rtp": {
 		"address":                true,
 		"port":                   true,
-		"sourceAddressFilter":    false,
 		"forwardErrorCorrection": true,
 	},
-	"rtpReceiver": {
-		"address":                false,
+	"rtpUnicastReceiver": {
 		"port":                   true,
-		"sourceAddressFilter":    false,
+		"forwardErrorCorrection": true,
+	},
+	"rtpMulticastReceiver": {
+		"multicastAddress":       true,
+		"port":                   true,
+		"forwardErrorCorrection": true,
+	},
+	"rtpSsmReceiver": {
+		"multicastAddress":       true,
+		"port":                   true,
+		"sourceAddressFilter":    true,
 		"forwardErrorCorrection": true,
 	},
 }
@@ -1033,16 +1041,18 @@ var protocolFieldMap = map[string]map[string]bool{
 // protocolKeyToRegistration maps the JSON union key (e.g. "srtCaller") to the
 // TransportProtocolName enum value in the registration (e.g. "SRT_CALLER").
 var protocolKeyToRegistration = map[string]string{
-	"srtCaller":          "SRT_CALLER",
-	"srtListener":        "SRT_LISTENER",
-	"ristSimpleSender":   "RIST_SIMPLE_SENDER",
-	"ristSimpleReceiver": "RIST_SIMPLE_RECEIVER",
-	"zixiPushSender":     "ZIXI_PUSH_SENDER",
-	"zixiPushReceiver":   "ZIXI_PUSH_RECEIVER",
-	"zixiPullSender":     "ZIXI_PULL_SENDER",
-	"zixiPullReceiver":   "ZIXI_PULL_RECEIVER",
-	"rtp":                "RTP",
-	"rtpReceiver":        "RTP_RECEIVER",
+	"srtCaller":            "SRT_CALLER",
+	"srtListener":          "SRT_LISTENER",
+	"ristSimpleSender":     "RIST_SIMPLE_SENDER",
+	"ristSimpleReceiver":   "RIST_SIMPLE_RECEIVER",
+	"zixiPushSender":       "ZIXI_PUSH_SENDER",
+	"zixiPushReceiver":     "ZIXI_PUSH_RECEIVER",
+	"zixiPullSender":       "ZIXI_PULL_SENDER",
+	"zixiPullReceiver":     "ZIXI_PULL_RECEIVER",
+	"rtp":                  "RTP",
+	"rtpUnicastReceiver":   "RTP_UNICAST_RECEIVER",
+	"rtpMulticastReceiver": "RTP_MULTICAST_RECEIVER",
+	"rtpSsmReceiver":       "RTP_SSM_RECEIVER",
 }
 
 func validateProtocol(protoJSON json.RawMessage, registeredProtocols []string, channelID string) error {

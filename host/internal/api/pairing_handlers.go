@@ -53,7 +53,7 @@ func (h *PairingHandlers) Pair(c *gin.Context) {
 	}
 	respJSON, _ := json.Marshal(resp)
 	log.Printf("[HOST /pair] Response: %s", string(respJSON))
-	c.JSON(http.StatusOK, resp)
+	c.JSON(http.StatusCreated, resp)
 }
 
 // Authenticate handles POST /authenticate.
